@@ -37,7 +37,7 @@ import { RouterLink } from 'vue-router'
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.8rem 2rem;
+  padding: 0.8rem 1rem;
   margin: 0;
 }
 
@@ -57,7 +57,7 @@ import { RouterLink } from 'vue-router'
 
 .nav-links {
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .nav-links a {
@@ -65,10 +65,9 @@ import { RouterLink } from 'vue-router'
   text-decoration: none;
   font-weight: 600;
   font-size: 0.95rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0;
   transition: all 0.3s ease;
   position: relative;
-  font-family: 'Saira Condensed', 'Oswald', sans-serif;
   text-transform: uppercase;
   letter-spacing: 1px;
 }

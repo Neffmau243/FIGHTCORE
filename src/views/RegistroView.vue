@@ -1,10 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useBoxeadoresStore } from '@/stores/boxeadores'
+import type { FormularioBoxeador } from '@/types'
+import { LIMITES_PESO, NIVELES_ENTRENAMIENTO, GENEROS, DURACION_MENSAJE_EXITO } from '@/constants'
 
 const store = useBoxeadoresStore()
 
-const form = ref({
+const form = ref<FormularioBoxeador>({
   nombre: '',
   peso: '',
   genero: '',
@@ -17,32 +19,43 @@ const mostrarMensaje = ref(false)
 
 const agregarBoxeador = () => {
   if (form.value.nombre && form.value.peso && form.value.genero && form.value.nivelEntrenamiento && form.value.club) {
-    const nuevoBoxeador = store.agregarBoxeador({
-      ...form.value
+    const resultado = store.agregarBoxeador({
+      nombre: form.value.nombre,
+      peso: Number(form.value.peso),
+      genero: form.value.genero as any,
+      nivelEntrenamiento: form.value.nivelEntrenamiento as any,
+      club: form.value.club
     })
     
-    // Mostrar mensaje de éxito
-    mensajeExito.value = `${form.value.nombre} agregado exitosamente`
-    mostrarMensaje.value = true
-    
-    // Ocultar mensaje después de 3 segundos
-    setTimeout(() => {
-      mostrarMensaje.value = false
-    }, 3000)
-    
-    // Limpiar formulario
-    form.value = {
-      nombre: '',
-      peso: '',
-      genero: '',
-      nivelEntrenamiento: '',
-      club: ''
+    if (resultado) {
+      // Mostrar mensaje de éxito
+      mensajeExito.value = `${form.value.nombre} agregado exitosamente`
+      mostrarMensaje.value = true
+      
+      // Ocultar mensaje después de DURACION_MENSAJE_EXITO
+      setTimeout(() => {
+        mostrarMensaje.value = false
+      }, DURACION_MENSAJE_EXITO)
+      
+      // Limpiar formulario
+      form.value = {
+        nombre: '',
+        peso: '',
+        genero: '',
+        nivelEntrenamiento: '',
+        club: ''
+      }
+    } else {
+      alert('Error al agregar el boxeador. Por favor, intenta nuevamente.')
     }
   }
 }
 
-const eliminarBoxeador = (id) => {
-  store.eliminarBoxeador(id)
+const eliminarBoxeador = (id: number) => {
+  const exito = store.eliminarBoxeador(id)
+  if (!exito) {
+    alert('Error al eliminar el boxeador. Por favor, intenta nuevamente.')
+  }
 }
 </script>
 
@@ -79,8 +92,8 @@ const eliminarBoxeador = (id) => {
                 id="peso"
                 v-model="form.peso"
                 placeholder="Ej: 75"
-                min="40"
-                max="150"
+                :min="LIMITES_PESO.MIN"
+                :max="LIMITES_PESO.MAX"
                 step="0.1"
                 required
               />
@@ -94,8 +107,7 @@ const eliminarBoxeador = (id) => {
                 required
               >
                 <option value="" disabled>Seleccionar género</option>
-                <option value="Masculino">Masculino</option>
-                <option value="Femenino">Femenino</option>
+                <option v-for="genero in GENEROS" :key="genero" :value="genero">{{ genero }}</option>
               </select>
             </div>
 
@@ -107,11 +119,7 @@ const eliminarBoxeador = (id) => {
                 required
               >
                 <option value="" disabled>Seleccionar nivel</option>
-                <option value="Debutante">Debutante</option>
-                <option value="Principiante">Principiante</option>
-                <option value="Intermedio">Intermedio</option>
-                <option value="Avanzado">Avanzado</option>
-                <option value="Profesional">Profesional</option>
+                <option v-for="nivel in NIVELES_ENTRENAMIENTO" :key="nivel" :value="nivel">{{ nivel }}</option>
               </select>
             </div>
 

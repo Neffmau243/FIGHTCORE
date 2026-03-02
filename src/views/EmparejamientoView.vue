@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useBoxeadoresStore } from '@/stores/boxeadores'
 import { emparejarBoxeadores } from '@/utils/emparejamiento'
-import { generarPDFCombates } from '@/utils/pdfGeneratorSimple'
+import { generarPDFCombates } from '@/utils/pdfGenerator'
 
 const store = useBoxeadoresStore()
-const combatesAutorizados = ref(new Set())
+const combatesAutorizados = ref<Set<string>>(new Set())
 
 const resultado = computed(() => {
   try {
@@ -19,7 +19,7 @@ const resultado = computed(() => {
 const emparejamientos = computed(() => resultado.value.emparejamientos || [])
 const sinPareja = computed(() => resultado.value.sinPareja || [])
 
-const toggleAutorizacion = (matchId) => {
+const toggleAutorizacion = (matchId: string): void => {
   if (combatesAutorizados.value.has(matchId)) {
     // Desautorizar
     combatesAutorizados.value.delete(matchId)
@@ -31,11 +31,11 @@ const toggleAutorizacion = (matchId) => {
   combatesAutorizados.value = new Set(combatesAutorizados.value)
 }
 
-const estaAutorizado = (matchId) => {
+const estaAutorizado = (matchId: string): boolean => {
   return combatesAutorizados.value.has(matchId)
 }
 
-const generarPDF = () => {
+const generarPDF = (): void => {
   generarPDFCombates(emparejamientos.value, combatesAutorizados.value)
 }
 </script>
@@ -56,7 +56,7 @@ const generarPDF = () => {
 
       <!-- Sin boxeadores -->
       <div v-if="store.boxeadores.length === 0" class="empty-state">
-        <p>No hay boxeadores registrados</p>
+        <p>No hay peleadores registrados</p>
         <router-link to="/registro" class="btn-registro">
           IR A REGISTRO
         </router-link>
@@ -170,7 +170,6 @@ const generarPDF = () => {
         <div v-if="combatesAutorizados.size > 0" class="pdf-section">
           <div class="pdf-divider"></div>
           <button @click="generarPDF" class="btn-pdf">
-            
             <span class="pdf-text">
               <span class="pdf-title">GENERAR DOCUMENTO PDF</span>
               <span class="pdf-subtitle">{{ combatesAutorizados.size }} combate{{ combatesAutorizados.size > 1 ? 's' : '' }} autorizado{{ combatesAutorizados.size > 1 ? 's' : '' }}</span>
