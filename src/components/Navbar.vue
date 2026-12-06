@@ -1,124 +1,131 @@
-<script setup>
+<script setup lang="ts">
 import { RouterLink } from 'vue-router'
+defineOptions({ name: 'AppNavbar' })
 </script>
 
 <template>
-  <nav class="navbar">
-    <div class="navbar-container">
-      <div class="nav-brand">
-        <h2>FIGHTCORE</h2>
-      </div>
-      <div class="nav-links">
-        <RouterLink to="/">Inicio</RouterLink>
-        <RouterLink to="/registro">Registro</RouterLink>
-        <RouterLink to="/emparejamiento">Emparejamiento</RouterLink>
-      </div>
+  <header class="header">
+    <div class="navbar wrap">
+      <RouterLink to="/" class="brand" aria-label="FightCore, inicio"
+        >FIGHT<span>CORE</span><span class="brand-dot" aria-hidden="true"></span
+      ></RouterLink>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <RouterLink to="/" exact-active-class="is-active">Inicio</RouterLink>
+        <RouterLink to="/registro" exact-active-class="is-active">Registro</RouterLink>
+        <RouterLink to="/emparejamiento" exact-active-class="is-active">Emparejamiento</RouterLink>
+      </nav>
+      <span class="header-detail">Gestión de combates</span>
     </div>
-  </nav>
+  </header>
 </template>
 
 <style scoped>
+.header {
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
 .navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  z-index: 100;
-  margin: 0;
-}
-
-.navbar-container {
-  max-width: 1400px;
-  margin: 0 auto;
+  min-height: 80px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 32px;
+}
+.brand {
+  display: inline-flex;
   align-items: center;
-  padding: 0.8rem 1rem;
-  margin: 0;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
-
-.nav-brand {
-  display: flex;
-  align-items: center;
+.brand > span:first-child {
+  color: var(--brand-red);
 }
-
-.nav-brand h2 {
-  color: #ff0000;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-  text-transform: uppercase;
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  margin: 14px 0 0 5px;
 }
-
 .nav-links {
   display: flex;
-  gap: 1.5rem;
+  align-self: stretch;
+  gap: 32px;
 }
-
 .nav-links a {
-  color: rgba(255, 255, 255, 0.9);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 0.5rem 0;
-  transition: all 0.3s ease;
   position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  transition: color 160ms ease;
 }
-
 .nav-links a::after {
-  content: '';
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
+  bottom: -1px;
+  left: 0;
+  right: 0;
   height: 2px;
-  background-color: #ff0000;
-  transition: width 0.3s ease;
+  background: var(--accent);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 160ms var(--ease-out);
 }
-
-.nav-links a:hover::after {
-  width: 80%;
+.nav-links .is-active {
+  color: var(--accent-text);
 }
-
-.nav-links a:hover {
-  color: #ff0000;
+.nav-links .is-active::after {
+  transform: scaleX(1);
 }
-
-.nav-links a.router-link-active {
-  color: #ff0000;
+.header-detail {
+  color: var(--muted);
+  font-size: 12px;
 }
-
-.nav-links a.router-link-active::after {
-  width: 80%;
-  background-color: #ff0000;
-}
-
-@media (max-width: 768px) {
-  .navbar-container {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover {
+    color: var(--text);
   }
-  
-  .nav-brand h2 {
-    font-size: 1.2rem;
+  .nav-links a:hover::after {
+    transform: scaleX(1);
   }
-  
+}
+@media (max-width: 1000px) {
+  .header-detail {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 20px;
+  }
+  .brand {
+    font-size: 22px;
+  }
   .nav-links {
-    gap: 1rem;
+    width: 100%;
+    gap: 24px;
+    margin-top: 12px;
   }
-  
   .nav-links a {
-    font-size: 0.9rem;
-    padding: 0.3rem 0.5rem;
+    min-height: 48px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .nav-links {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav-links a {
+    font-size: 12px;
   }
 }
 </style>

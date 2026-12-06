@@ -1,129 +1,70 @@
-<script setup>
-import { RouterLink } from 'vue-router'
+<script setup lang="ts">
+defineOptions({ name: 'AppFooter' })
 const currentYear = new Date().getFullYear()
 </script>
 
 <template>
   <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-section">
-        <h3>FIGHTCORE</h3>
-        <p>Sistema de Emparejamiento de Combates</p>
-      </div>
-      
-      <div class="footer-section">
-        <h4>Navegación</h4>
-        <div class="footer-links">
-          <RouterLink to="/">Inicio</RouterLink>
-          <RouterLink to="/registro">Registro</RouterLink>
-          <RouterLink to="/emparejamiento">Emparejamiento</RouterLink>
-        </div>
-      </div>
-      
-      <div class="footer-section">
-        <h4>Información</h4>
-        <p>contacto@fightcore.com</p>
-      </div>
-    </div>
-    
-    <div class="footer-bottom">
-      <p>&copy; {{ currentYear }} FightCore. Todos los derechos reservados.</p>
+    <div class="footer-inner wrap">
+      <div class="footer-brand">FIGHTCORE <span>Sistema de emparejamiento de combates</span></div>
+      <a href="mailto:contacto@fightcore.com">contacto@fightcore.com</a>
+      <p>© {{ currentYear }} FightCore</p>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .footer {
-  position: relative;
-  background: rgba(0, 0, 0, 1);
-  border-top: 3px solid #ff0000;
-  color: #fff;
-  padding: 2rem 0 1rem;
-  margin-top: auto;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.8);
-  z-index: 10;
+  border-top: 1px solid var(--border);
+  background: var(--background);
 }
-
-.footer-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  margin-bottom: 1.5rem;
-}
-
-.footer-section h3 {
-  color: #ff0000;
-  font-size: 1.8rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-bottom: 0.5rem;
-  font-family: 'Rajdhani', sans-serif;
-  font-style: italic;
-  text-transform: uppercase;
-}
-
-.footer-section h4 {
-  color: #ff0000;
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 0.8rem;
-  font-family: 'Rajdhani', sans-serif;
-  font-style: italic;
-  text-transform: uppercase;
-}
-
-.footer-section p {
-  color: #ccc;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.footer-links {
+.footer-inner {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 100px;
+  padding-block: 24px;
 }
-
-.footer-links a {
-  color: #ccc;
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: all 0.3s ease;
-  width: fit-content;
+.footer-brand {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
 }
-
-.footer-links a:hover {
-  color: #ff0000;
-  padding-left: 5px;
+.footer-brand span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 12px;
 }
-
-.footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 1rem;
-  text-align: center;
+.footer p,
+.footer a {
+  color: var(--muted);
+  font-size: 12px;
 }
-
-.footer-bottom p {
-  color: #888;
-  font-size: 0.85rem;
+.footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-underline-offset: 4px;
 }
-
-@media (max-width: 768px) {
-  .footer-container {
-    grid-template-columns: 1fr;
-    text-align: center;
-    gap: 1.5rem;
+.footer a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .footer-inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
   }
-  
-  .footer-links {
-    align-items: center;
+  .footer-brand {
+    width: 100%;
   }
-  
-  .footer-links a:hover {
-    padding-left: 0;
+  .footer p {
+    align-self: center;
   }
 }
 </style>

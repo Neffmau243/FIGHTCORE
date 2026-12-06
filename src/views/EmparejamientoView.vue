@@ -1,610 +1,544 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useBoxeadoresStore } from '@/stores/boxeadores'
 import { emparejarBoxeadores } from '@/utils/emparejamiento'
 import { generarPDFCombates } from '@/utils/pdfGenerator'
+import { MAX_DIFERENCIA_PESO } from '@/constants'
 
 const store = useBoxeadoresStore()
-const combatesAutorizados = ref<Set<string>>(new Set())
-
+const combatesAutorizados = ref(new Set<string>())
 const resultado = computed(() => {
   try {
-    return emparejarBoxeadores(store.boxeadores)
-  } catch (error) {
-    console.error('Error al emparejar:', error)
-    return { emparejamientos: [], sinPareja: [] }
+    return { ...emparejarBoxeadores(store.boxeadores), error: '' }
+  } catch {
+    return {
+      emparejamientos: [],
+      sinPareja: [],
+      error:
+        'No se pudieron calcular los cruces. Revisa los datos de los peleadores en el registro.',
+    }
   }
 })
+const emparejamientos = computed(() => resultado.value.emparejamientos)
+const sinPareja = computed(() => resultado.value.sinPareja)
 
-const emparejamientos = computed(() => resultado.value.emparejamientos || [])
-const sinPareja = computed(() => resultado.value.sinPareja || [])
-
-const toggleAutorizacion = (matchId: string): void => {
-  if (combatesAutorizados.value.has(matchId)) {
-    // Desautorizar
-    combatesAutorizados.value.delete(matchId)
-  } else {
-    // Autorizar
-    combatesAutorizados.value.add(matchId)
-  }
-  // Forzar actualización reactiva
-  combatesAutorizados.value = new Set(combatesAutorizados.value)
+function toggleAutorizacion(matchId: string) {
+  if (combatesAutorizados.value.has(matchId)) combatesAutorizados.value.delete(matchId)
+  else combatesAutorizados.value.add(matchId)
 }
 
-const estaAutorizado = (matchId: string): boolean => {
-  return combatesAutorizados.value.has(matchId)
-}
-
-const generarPDF = (): void => {
+function generarPDF() {
   generarPDFCombates(emparejamientos.value, combatesAutorizados.value)
 }
 </script>
 
 <template>
-  <div class="emparejamiento-view">
-    <div class="container">
-      <h1>EMPAREJAMIENTOS</h1>
-
-      <!-- Debug info -->
-      <div v-if="store.boxeadores.length > 0" class="debug-info">
-        <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 1rem;">
-          Total boxeadores: {{ store.boxeadores.length }} | 
-          Emparejamientos: {{ emparejamientos.length }} | 
-          Sin pareja: {{ sinPareja.length }}
+  <div class="page wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Emparejamientos</h1>
+        <p class="page-description">
+          Revisa los cruces, autoriza los combates y prepara tu cartelera.
         </p>
       </div>
-
-      <!-- Sin boxeadores -->
-      <div v-if="store.boxeadores.length === 0" class="empty-state">
-        <p>No hay peleadores registrados</p>
-        <router-link to="/registro" class="btn-registro">
-          IR A REGISTRO
-        </router-link>
-      </div>
-
-      <!-- Con emparejamientos -->
-      <div v-else>
-        <!-- Emparejamientos exitosos -->
-        <div v-if="emparejamientos.length > 0" class="emparejamientos-section">
-          <h2>COMBATES ({{ emparejamientos.length }})</h2>
-          
-          <div class="matches-grid">
-            <div 
-              v-for="match in emparejamientos" 
-              :key="match.id"
-              class="match-card"
+      <RouterLink to="/registro" class="button button--secondary button--small"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" /></svg
+        >Agregar peleadores</RouterLink
+      >
+    </div>
+    <div class="criteria">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="m12 3 8 3v6c0 4-5 8-8 10-3-2-8-6-8-10V6l8-3Z" />
+        <path d="m8 12 3 3 5-6" />
+      </svg>
+      <p>
+        Los cruces consideran el mismo género, niveles compatibles, clubes diferentes y un máximo de
+        {{ MAX_DIFERENCIA_PESO }} kg de diferencia.
+      </p>
+    </div>
+    <p v-if="resultado.error" class="notice notice--error" role="alert">{{ resultado.error }}</p>
+    <div v-if="!store.boxeadores.length" class="empty-state matches-empty">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.3"
+        aria-hidden="true"
+      >
+        <path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z" />
+      </svg>
+      <h2>Tu próxima cartelera empieza aquí</h2>
+      <p>Agrega al menos dos peleadores para encontrar los primeros combates compatibles.</p>
+      <RouterLink to="/registro" class="button"
+        >Registrar peleadores<svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="M4 12h15M13 5l7 7-7 7" /></svg
+      ></RouterLink>
+    </div>
+    <template v-else>
+      <div class="match-toolbar">
+        <p>
+          <strong>{{ emparejamientos.length }}</strong> combate{{
+            emparejamientos.length === 1 ? '' : 's'
+          }}
+          compatible{{ emparejamientos.length === 1 ? '' : 's'
+          }}<span class="toolbar-separator" aria-hidden="true">/</span
+          >{{ store.boxeadores.length }} peleadores
+        </p>
+        <div class="export-actions">
+          <span role="status"
+            >{{ combatesAutorizados.size }} autorizado{{
+              combatesAutorizados.size === 1 ? '' : 's'
+            }}</span
+          ><button
+            type="button"
+            class="button button--small"
+            :disabled="!combatesAutorizados.size"
+            @click="generarPDF"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
             >
-              <div class="match-header">
-                <span class="match-number">COMBATE #{{ match.id.split('-')[1] }}</span>
-                <div class="header-right">
-                  <span class="weight-diff">Δ {{ match.diferenciaPeso }}kg</span>
-                  <button 
-                    @click="toggleAutorizacion(match.id)"
-                    :class="['btn-autorizar', { 'autorizado': estaAutorizado(match.id) }]"
-                  >
-                    {{ estaAutorizado(match.id) ? '✓ AUTORIZADO' : 'AUTORIZAR' }}
-                  </button>
-                </div>
-              </div>
-
-              <div class="versus-container">
-                <!-- Boxeador 1 - Esquina Azul -->
-                <div class="fighter blue-corner">
-                  <div class="corner-badge">ESQUINA AZUL</div>
-                  <div class="fighter-name">{{ match.boxeador1.nombre }}</div>
-                  <div class="fighter-stats">
-                    <div class="stat">
-                      <span class="stat-label">Peso:</span>
-                      <span class="stat-value">{{ match.boxeador1.peso }}kg</span>
-                    </div>
-                    <div class="stat">
-                      <span class="stat-label">Nivel:</span>
-                      <span class="stat-value">{{ match.boxeador1.nivelEntrenamiento }}</span>
-                    </div>
-                    <div class="stat">
-                      <span class="stat-label">Club:</span>
-                      <span class="stat-value">{{ match.boxeador1.club }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- VS -->
-                <div class="vs-badge">VS</div>
-
-                <!-- Boxeador 2 - Esquina Roja -->
-                <div class="fighter red-corner">
-                  <div class="corner-badge">ESQUINA ROJA</div>
-                  <div class="fighter-name">{{ match.boxeador2.nombre }}</div>
-                  <div class="fighter-stats">
-                    <div class="stat">
-                      <span class="stat-label">Peso:</span>
-                      <span class="stat-value">{{ match.boxeador2.peso }}kg</span>
-                    </div>
-                    <div class="stat">
-                      <span class="stat-label">Nivel:</span>
-                      <span class="stat-value">{{ match.boxeador2.nivelEntrenamiento }}</span>
-                    </div>
-                    <div class="stat">
-                      <span class="stat-label">Club:</span>
-                      <span class="stat-value">{{ match.boxeador2.club }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sin pareja -->
-        <div v-if="sinPareja.length > 0" class="sin-pareja-section">
-          <h2>SIN PAREJA ({{ sinPareja.length }})</h2>
-          <div class="sin-pareja-grid">
-            <div 
-              v-for="boxeador in sinPareja" 
-              :key="boxeador.id"
-              class="sin-pareja-card"
-            >
-              <div class="fighter-name">{{ boxeador.nombre }}</div>
-              <div class="fighter-info">
-                <span>{{ boxeador.peso }}kg</span>
-                <span>•</span>
-                <span>{{ boxeador.nivelEntrenamiento }}</span>
-                <span>•</span>
-                <span>{{ boxeador.club }}</span>
-              </div>
-            </div>
-          </div>
-          <p class="sin-pareja-note">
-            No se encontró pareja compatible (mismo nivel, diferente club, peso similar ±5kg)
-          </p>
-        </div>
-
-        <!-- Botones de acción -->
-        <div class="actions">
-          <router-link to="/registro" class="btn-secondary">
-            ← VOLVER A REGISTRO
-          </router-link>
-        </div>
-
-        <!-- Botón de PDF al final -->
-        <div v-if="combatesAutorizados.size > 0" class="pdf-section">
-          <div class="pdf-divider"></div>
-          <button @click="generarPDF" class="btn-pdf">
-            <span class="pdf-text">
-              <span class="pdf-title">GENERAR DOCUMENTO PDF</span>
-              <span class="pdf-subtitle">{{ combatesAutorizados.size }} combate{{ combatesAutorizados.size > 1 ? 's' : '' }} autorizado{{ combatesAutorizados.size > 1 ? 's' : '' }}</span>
-            </span>
-            <span class="pdf-arrow">→</span>
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Exportar cartelera
           </button>
         </div>
       </div>
-    </div>
+      <p v-if="!combatesAutorizados.size && emparejamientos.length" class="authorization-hint">
+        Autoriza al menos un combate para incluirlo en el PDF.
+      </p>
+      <div v-if="emparejamientos.length" class="matches-grid">
+        <article
+          v-for="(match, index) in emparejamientos"
+          :key="match.id"
+          class="match-card"
+          :class="{ 'is-authorized': combatesAutorizados.has(match.id) }"
+          :aria-labelledby="`title-${match.id}`"
+        >
+          <div class="match-header">
+            <h2 :id="`title-${match.id}`" class="match-number">
+              Combate {{ String(index + 1).padStart(2, '0') }}
+            </h2>
+            <span class="weight-diff">{{ match.diferenciaPeso }} kg de diferencia</span
+            ><button
+              type="button"
+              class="authorize-button"
+              :aria-pressed="combatesAutorizados.has(match.id)"
+              :aria-label="`${combatesAutorizados.has(match.id) ? 'Revocar autorización del' : 'Autorizar'} combate ${index + 1}`"
+              @click="toggleAutorizacion(match.id)"
+            >
+              <svg
+                v-if="combatesAutorizados.has(match.id)"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="m5 12 4 4L19 6" /></svg
+              >{{ combatesAutorizados.has(match.id) ? 'Autorizado' : 'Autorizar combate' }}
+            </button>
+          </div>
+          <div class="versus-container">
+            <div class="fighter blue-corner">
+              <span class="corner-label">Esquina azul</span>
+              <h3 class="fighter-name">{{ match.boxeador1.nombre }}</h3>
+              <p class="fighter-club">{{ match.boxeador1.club }}</p>
+              <dl class="fighter-stats">
+                <div>
+                  <dt>Peso</dt>
+                  <dd>{{ match.boxeador1.peso }} <span>kg</span></dd>
+                </div>
+                <div>
+                  <dt>Nivel</dt>
+                  <dd>{{ match.boxeador1.nivelEntrenamiento }}</dd>
+                </div>
+                <div>
+                  <dt>Género</dt>
+                  <dd>{{ match.boxeador1.genero }}</dd>
+                </div>
+              </dl>
+            </div>
+            <span class="vs" aria-label="contra">VS</span>
+            <div class="fighter red-corner">
+              <span class="corner-label">Esquina roja</span>
+              <h3 class="fighter-name">{{ match.boxeador2.nombre }}</h3>
+              <p class="fighter-club">{{ match.boxeador2.club }}</p>
+              <dl class="fighter-stats">
+                <div>
+                  <dt>Peso</dt>
+                  <dd>{{ match.boxeador2.peso }} <span>kg</span></dd>
+                </div>
+                <div>
+                  <dt>Nivel</dt>
+                  <dd>{{ match.boxeador2.nivelEntrenamiento }}</dd>
+                </div>
+                <div>
+                  <dt>Género</dt>
+                  <dd>{{ match.boxeador2.genero }}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div v-else class="empty-state no-matches">
+        <h2>Aún no hay cruces compatibles</h2>
+        <p>
+          Agrega más peleadores o revisa los datos del registro. Los criterios de emparejamiento se
+          mantienen.
+        </p>
+        <RouterLink to="/registro" class="button button--secondary">Revisar registro</RouterLink>
+      </div>
+      <section v-if="sinPareja.length" class="unmatched" aria-labelledby="unmatched-title">
+        <div class="section-heading">
+          <h2 id="unmatched-title" class="section-title">Peleadores sin pareja</h2>
+          <span class="count">{{ sinPareja.length }}</span>
+        </div>
+        <p class="unmatched-description">
+          No se encontró un rival compatible para estos peleadores.
+        </p>
+        <ul class="unmatched-list">
+          <li v-for="boxeador in sinPareja" :key="boxeador.id">
+            <div>
+              <h3>{{ boxeador.nombre }}</h3>
+              <p>{{ boxeador.club }}</p>
+            </div>
+            <span>{{ boxeador.peso }} kg</span><span>{{ boxeador.nivelEntrenamiento }}</span
+            ><span>{{ boxeador.genero }}</span>
+          </li>
+        </ul>
+      </section>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.emparejamiento-view {
-  min-height: 100vh;
-  padding: 7rem 2rem 4rem;
+.criteria {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  margin-bottom: 32px;
+  color: var(--muted);
+  font-size: 13px;
 }
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
+.criteria svg {
+  width: 22px;
+  height: 22px;
+  color: #c5c7ca;
 }
-
-h1 {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 2.8rem;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 3rem;
-  letter-spacing: 8px;
-  font-family: 'Saira Condensed', sans-serif;
+.matches-empty {
+  min-height: 380px;
 }
-
-h2 {
-  color: rgba(255, 0, 0, 0.9);
-  font-size: 1.3rem;
+.match-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 0 24px;
+}
+.match-toolbar p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.match-toolbar strong {
+  color: var(--text);
   font-weight: 600;
-  margin-bottom: 1.5rem;
-  letter-spacing: 3px;
-  font-family: 'Saira Condensed', sans-serif;
 }
-
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 4rem 2rem;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  backdrop-filter: blur(10px);
+.toolbar-separator {
+  margin-inline: 16px;
+  color: #727478;
 }
-
-.empty-state p {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
-
-.btn-registro {
-  display: inline-block;
-  padding: 0.8rem 2rem;
-  background: rgba(255, 0, 0, 0.8);
-  color: white;
-  text-decoration: none;
-  border-radius: 4px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  transition: all 0.3s ease;
+.export-actions > span {
+  font-size: 13px;
+  color: var(--muted);
 }
-
-.btn-registro:hover {
-  background: rgba(255, 0, 0, 1);
-  transform: translateY(-2px);
+.authorization-hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
 }
-
-/* Emparejamientos Section */
-.emparejamientos-section {
-  margin-bottom: 3rem;
-}
-
 .matches-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  gap: 32px;
 }
-
 .match-card {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
+  overflow: hidden;
 }
-
-.match-card:hover {
-  border-color: rgba(255, 0, 0, 0.3);
-  transform: translateY(-2px);
+.match-card.is-authorized .match-header {
+  border-color: #64876d;
 }
-
 .match-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 24px;
+  padding: 16px 24px;
+  border-block: 1px solid var(--border);
+  background: var(--surface);
 }
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
 .match-number {
-  color: rgba(255, 0, 0, 0.9);
-  font-weight: 700;
-  letter-spacing: 2px;
-  font-size: 0.9rem;
+  font-size: 14px;
+  font-weight: 600;
 }
-
 .weight-diff {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
-  letter-spacing: 1px;
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-
-.btn-autorizar {
-  padding: 0.5rem 1rem;
-  background: rgba(0, 200, 0, 0.2);
-  color: rgba(0, 255, 0, 0.9);
-  border: 1px solid rgba(0, 200, 0, 0.4);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.btn-autorizar:hover {
-  background: rgba(0, 200, 0, 0.3);
-  border-color: rgba(0, 255, 0, 0.6);
-  transform: translateY(-1px);
-}
-
-.btn-autorizar.autorizado {
-  background: rgba(0, 200, 0, 0.4);
-  color: rgba(0, 255, 0, 1);
-  border-color: rgba(0, 255, 0, 0.6);
-  box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
-}
-
-.btn-autorizar.autorizado:hover {
-  background: rgba(200, 0, 0, 0.3);
-  color: rgba(255, 100, 100, 0.9);
-  border-color: rgba(255, 0, 0, 0.5);
-  box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
-}
-
-.versus-container {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 2rem;
+.authorize-button {
+  display: inline-flex;
   align-items: center;
-}
-
-.fighter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  padding: 1rem;
-  border-radius: 4px;
-  transition: all 0.3s ease;
-}
-
-.blue-corner {
-  background: rgba(0, 100, 255, 0.1);
-  border: 1px solid rgba(0, 100, 255, 0.3);
-}
-
-.red-corner {
-  background: rgba(255, 0, 0, 0.1);
-  border: 1px solid rgba(255, 0, 0, 0.3);
-}
-
-.corner-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-bottom: 0.5rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 3px;
-  width: fit-content;
-}
-
-.blue-corner .corner-badge {
-  background: rgba(0, 100, 255, 0.2);
-  color: rgba(100, 150, 255, 0.95);
-  border: 1px solid rgba(0, 100, 255, 0.4);
-}
-
-.red-corner .corner-badge {
-  background: rgba(255, 0, 0, 0.2);
-  color: rgba(255, 100, 100, 0.95);
-  border: 1px solid rgba(255, 0, 0, 0.4);
-}
-
-.fighter-name {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
-.fighter-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.stat-label {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-}
-
-.stat-value {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.9rem;
-}
-
-.vs-badge {
-  background: rgba(255, 0, 0, 0.2);
-  color: rgba(255, 0, 0, 0.9);
-  border: 1px solid rgba(255, 0, 0, 0.3);
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: 2px;
-  text-align: center;
-}
-
-/* Sin Pareja Section */
-.sin-pareja-section {
-  margin-bottom: 3rem;
-}
-
-.sin-pareja-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.sin-pareja-card {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  padding: 1rem;
-  backdrop-filter: blur(10px);
-}
-
-.sin-pareja-card .fighter-name {
-  color: rgba(255, 255, 255, 0.9);
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  letter-spacing: 1px;
-}
-
-.fighter-info {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
-  display: flex;
-  gap: 0.5rem;
-  letter-spacing: 0.5px;
-}
-
-.sin-pareja-note {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.85rem;
-  font-style: italic;
-  text-align: center;
-  margin-top: 1rem;
-}
-
-/* Actions */
-.actions {
-  display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 3rem;
-  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 160px;
+  padding: 10px 16px;
+  border: 1px solid #65676b;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
 }
-
-.btn-primary,
-.btn-secondary {
-  padding: 0.8rem 2rem;
-  text-decoration: none;
-  border-radius: 4px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  transition: all 0.3s ease;
-  font-size: 0.9rem;
+.authorize-button svg {
+  width: 16px;
+  height: 16px;
 }
-
-.btn-primary {
-  background: rgba(255, 0, 0, 0.8);
-  color: white;
-  border: 1px solid rgba(255, 0, 0, 0.8);
+.authorize-button[aria-pressed='true'] {
+  border-color: #64876d;
+  background: #223628;
+  color: var(--success);
 }
-
-.btn-primary:hover {
-  background: rgba(255, 0, 0, 1);
-  transform: translateY(-2px);
+.authorize-button:active {
+  transform: scale(0.98);
 }
-
-.btn-secondary {
-  background: rgba(0, 0, 0, 0.4);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.versus-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
-
-.btn-secondary:hover {
-  background: rgba(0, 0, 0, 0.6);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-2px);
+.fighter {
+  min-width: 0;
+  padding: 28px 32px 32px;
 }
-
-/* PDF Section */
-.pdf-section {
-  margin-top: 4rem;
-  padding-top: 3rem;
+.blue-corner {
+  background: #19202a;
 }
-
-.pdf-divider {
-  height: 1px;
-  background: linear-gradient(90deg, 
-    rgba(255, 255, 255, 0) 0%, 
-    rgba(255, 0, 0, 0.3) 50%, 
-    rgba(255, 255, 255, 0) 100%);
-  margin-bottom: 2rem;
+.red-corner {
+  background: #281c1f;
 }
-
-.btn-pdf {
-  display: flex;
+.corner-label {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.red-corner .corner-label {
+  color: #ffa29b;
+}
+.fighter-name {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.fighter-club {
+  color: #b6b8bd;
+  font-size: 13px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.fighter-stats {
+  display: grid;
+  grid-template-columns: 0.8fr 1.1fr 1fr;
+  gap: 16px;
+  margin: 24px 0 0;
+}
+.fighter-stats dt {
+  color: #b6b8bd;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.fighter-stats dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fighter-stats dd span {
+  color: #b6b8bd;
+}
+.vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 8px;
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  color: var(--muted);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 16px;
+}
+.unmatched {
+  margin-top: 48px;
+}
+.unmatched .section-heading {
+  justify-content: flex-start;
+  margin-bottom: 8px;
+}
+.unmatched-description {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.unmatched-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.unmatched-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 0.7fr 1fr 0.8fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 1.5rem 2rem;
-  background: rgba(255, 0, 0, 0.15);
-  border: 1px solid rgba(255, 0, 0, 0.3);
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  cursor: pointer;
-  font-family: 'Saira Condensed', 'Oswald', sans-serif;
+  gap: 24px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--border);
 }
-
-.btn-pdf:hover {
-  background: rgba(255, 0, 0, 0.25);
-  border-color: rgba(255, 0, 0, 0.5);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(255, 0, 0, 0.3);
+.unmatched-list h3 {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-
-.pdf-icon {
-  font-size: 2.5rem;
-  filter: grayscale(1) brightness(1.5);
+.unmatched-list p,
+.unmatched-list li > span {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
-
-.pdf-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  flex: 1;
+.no-matches {
+  min-height: 240px;
 }
-
-.pdf-title {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .authorize-button:hover {
+    background: #303236;
+  }
+  .authorize-button[aria-pressed='true']:hover {
+    background: #2d4935;
+  }
 }
-
-.pdf-subtitle {
-  color: rgba(255, 0, 0, 0.8);
-  font-size: 0.85rem;
-  letter-spacing: 1px;
+@media (max-width: 1000px) {
+  .match-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .fighter {
+    padding: 24px;
+  }
+  .fighter-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .fighter-stats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
 }
-
-.pdf-arrow {
-  color: rgba(255, 0, 0, 0.9);
-  font-size: 1.5rem;
-  font-weight: 700;
-  transition: transform 0.3s ease;
-}
-
-.btn-pdf:hover .pdf-arrow {
-  transform: translateX(5px);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 700px) {
+  .criteria {
+    align-items: flex-start;
+  }
+  .match-header {
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+  }
+  .authorize-button {
+    width: 100%;
+    margin-top: 8px;
+  }
   .versus-container {
     grid-template-columns: 1fr;
-    gap: 1rem;
   }
-
-  .vs-badge {
+  .fighter {
+    padding: 24px;
+  }
+  .fighter-name {
+    font-size: 22px;
+  }
+  .fighter-stats {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .vs {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
     width: fit-content;
-    margin: 0 auto;
+    margin: -16px auto;
+    z-index: 1;
   }
-
-  h1 {
-    font-size: 2rem;
-    letter-spacing: 4px;
+  .export-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-
-  .sin-pareja-grid {
-    grid-template-columns: 1fr;
+  .weight-diff {
+    font-size: 11px;
+    margin-left: auto;
+    margin-right: 0;
+  }
+  .toolbar-separator {
+    margin-inline: 8px;
+  }
+  .unmatched-list li {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+  .unmatched-list li > div {
+    grid-column: 1 / -1;
   }
 }
 </style>
