@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useBoxeadoresStore } from '@/stores/boxeadores'
-import fighterImage from '@/assets/images/khabib-nurmagomedov-3840x2160-16673.jpg'
 
 const store = useBoxeadoresStore()
 </script>
 
 <template>
   <section class="home" aria-labelledby="home-title">
-    <div class="hero-media" aria-hidden="true">
-      <img :src="fighterImage" alt="" width="3840" height="2160" fetchpriority="high" />
-    </div>
     <div class="hero wrap">
       <div class="hero-copy">
         <h1 id="home-title" class="hero-title">CADA COMBATE<br />EMPIEZA <span>AQUÍ.</span></h1>
@@ -87,7 +83,6 @@ const store = useBoxeadoresStore()
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #101112;
 }
 .hero {
   position: relative;
@@ -97,36 +92,17 @@ const store = useBoxeadoresStore()
   min-height: calc(100svh - 81px);
   padding-top: clamp(56px, 9vh, 112px);
 }
-.hero-media {
-  position: absolute;
-  inset: 0 0 0 34%;
-  z-index: -1;
-}
-.hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 55% center;
-  filter: saturate(0.2);
-}
-.hero-media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #101112 0%, rgba(16, 17, 18, 0.85) 12%, rgba(16, 17, 18, 0.05) 65%),
-    linear-gradient(0deg, #101112 0%, transparent 35%);
-}
 .hero-copy {
   max-width: 720px;
   padding-bottom: 64px;
 }
 .hero-title {
   font-family: var(--display);
-  font-size: clamp(56px, 5.5vw, 80px);
-  line-height: 1.02;
-  font-weight: 400;
-  letter-spacing: -0.04em;
+  font-size: clamp(72px, 7.6vw, 96px);
+  font-style: italic;
+  line-height: 0.88;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .hero-title span {
   color: var(--brand-red);
@@ -183,38 +159,28 @@ const store = useBoxeadoresStore()
 .step-number {
   color: var(--brand-red);
   font-family: var(--display);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .workflow h2 {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .workflow p {
   color: var(--muted);
   font-size: 13px;
   margin-top: 5px;
 }
-@media (min-width: 1600px) {
-  .hero-media {
-    inset-inline-start: 40%;
-  }
-}
 @media (max-width: 1000px) {
   .hero-title {
-    font-size: 60px;
-  }
-  .hero-media {
-    inset-inline-start: 24%;
-    opacity: 0.7;
-  }
-  .hero-media::after {
-    background:
-      linear-gradient(90deg, #101112 0%, rgba(16, 17, 18, 0.85) 15%, rgba(16, 17, 18, 0.15) 100%),
-      linear-gradient(0deg, #101112 0%, transparent 50%);
+    font-size: 76px;
   }
   .workflow {
     gap: 24px;
@@ -228,24 +194,11 @@ const store = useBoxeadoresStore()
     padding-top: 64px;
     min-height: auto;
   }
-  .hero-media {
-    inset: 0 -36% auto 0;
-    height: 570px;
-    opacity: 0.5;
-  }
-  .hero-media img {
-    object-position: 60% center;
-  }
-  .hero-media::after {
-    background:
-      linear-gradient(90deg, rgba(16, 17, 18, 0.75), rgba(16, 17, 18, 0.3)),
-      linear-gradient(0deg, #101112, transparent 75%);
-  }
   .hero-copy {
     padding-bottom: 48px;
   }
   .hero-title {
-    font-size: clamp(30px, 8.9vw, 56px);
+    font-size: clamp(44px, 13.5vw, 72px);
   }
   .hero-description {
     margin-top: 24px;

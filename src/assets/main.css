@@ -1,6 +1,8 @@
 @import './base.css';
 
 #app {
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -10,11 +12,126 @@
   position: relative;
   overflow-x: clip;
 }
+
+/* Fondo fotográfico común: cada vista mueve la cámara y oscurece lo que necesita */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--background);
+}
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% center;
+  filter: grayscale(0.85) contrast(1.15);
+  transform: translate3d(20%, 0, 0) scale(1.45);
+  transition: transform 1100ms var(--ease-out);
+}
+.backdrop::before,
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: '';
+  transition: opacity 700ms var(--ease-out);
+}
+.backdrop::before {
+  background:
+    linear-gradient(90deg, #101112 0%, rgba(16, 17, 18, 0.88) 30%, rgba(16, 17, 18, 0.2) 75%),
+    linear-gradient(0deg, #101112 0%, transparent 40%);
+}
+.backdrop::after {
+  opacity: 0;
+  background:
+    linear-gradient(90deg, rgba(16, 17, 18, 0.97) 0%, rgba(16, 17, 18, 0.9) 50%, rgba(16, 17, 18, 0.74) 100%),
+    linear-gradient(0deg, #101112 0%, transparent 55%);
+}
+.backdrop[data-scene='registro'] img {
+  transform: translate3d(-10%, 2%, 0) scale(1.3);
+}
+.backdrop[data-scene='emparejamiento'] img {
+  transform: translate3d(12%, -3%, 0) scale(1.4);
+}
+.backdrop:not([data-scene='home'])::before {
+  opacity: 0;
+}
+.backdrop:not([data-scene='home'])::after {
+  opacity: 1;
+}
+
+/* Barrido de cambio de vista: franja roja y panel oscuro cruzan la pantalla */
+.route-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow: hidden;
+  pointer-events: none;
+  animation: route-wipe-life 820ms linear forwards;
+}
+.route-wipe span {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  will-change: transform;
+  animation: route-wipe-cross 680ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.route-wipe__strike {
+  z-index: 1;
+  left: 0;
+  width: 22vw;
+  background: var(--brand-red);
+}
+.route-wipe__panel {
+  left: -15vw;
+  width: 130vw;
+  background: #0b0b0c;
+  animation-delay: 70ms !important;
+}
+.route-wipe--forward span {
+  --from: -140vw;
+  --to: 140vw;
+  --skew: -14deg;
+  transform: translate3d(var(--from), 0, 0) skewX(var(--skew));
+}
+.route-wipe--forward .route-wipe__strike {
+  left: auto;
+  right: 0;
+}
+.route-wipe--backward span {
+  --from: 140vw;
+  --to: -140vw;
+  --skew: 14deg;
+  transform: translate3d(var(--from), 0, 0) skewX(var(--skew));
+}
+@keyframes route-wipe-cross {
+  from {
+    transform: translate3d(var(--from), 0, 0) skewX(var(--skew));
+  }
+  to {
+    transform: translate3d(var(--to), 0, 0) skewX(var(--skew));
+  }
+}
+@keyframes route-wipe-life {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Contenido: sale empujado por el barrido y entra cuando el panel lo destapa */
 .page-enter-active {
   transition:
-    opacity 220ms var(--ease-out),
-    transform 280ms var(--ease-out),
-    clip-path 280ms var(--ease-out);
+    opacity 260ms var(--ease-out) 260ms,
+    transform 560ms var(--ease-out) 260ms,
+    clip-path 560ms var(--ease-out) 260ms;
+}
+.page-reveal-enter-active.page-enter-active {
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 640ms var(--ease-out),
+    clip-path 640ms var(--ease-out);
 }
 .page-leave-active {
   position: absolute;
@@ -23,41 +140,60 @@
   right: 0;
   pointer-events: none;
   transition:
-    opacity 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    opacity 240ms var(--ease-out),
+    transform 260ms cubic-bezier(0.55, 0, 1, 0.45);
 }
 .page-forward-enter-from {
   opacity: 0;
-  transform: translate3d(40px, 0, 0);
-  clip-path: inset(0 0 0 8%);
+  transform: translate3d(-72px, 0, 0);
+  clip-path: inset(0 100% 0 0);
 }
 .page-backward-enter-from {
   opacity: 0;
-  transform: translate3d(-40px, 0, 0);
-  clip-path: inset(0 8% 0 0);
+  transform: translate3d(72px, 0, 0);
+  clip-path: inset(0 0 0 100%);
 }
 .page-reveal-enter-from {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  clip-path: inset(0 0 6% 0);
+  transform: translate3d(0, 48px, 0);
+  clip-path: inset(0 0 100% 0);
 }
 .page-forward-leave-to {
   opacity: 0;
-  transform: translate3d(-24px, 0, 0);
+  transform: translate3d(96px, 0, 0) skewX(-3deg);
 }
 .page-backward-leave-to {
   opacity: 0;
-  transform: translate3d(24px, 0, 0);
+  transform: translate3d(-96px, 0, 0) skewX(3deg);
 }
 .page-enter-to {
   clip-path: inset(0);
 }
 @media (max-width: 700px) {
   .page-forward-enter-from {
-    transform: translate3d(24px, 0, 0);
+    transform: translate3d(-32px, 0, 0);
   }
   .page-backward-enter-from {
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(32px, 0, 0);
+  }
+  .page-forward-leave-to {
+    transform: translate3d(40px, 0, 0);
+  }
+  .page-backward-leave-to {
+    transform: translate3d(-40px, 0, 0);
+  }
+  .backdrop img,
+  .backdrop[data-scene] img {
+    object-position: 58% top;
+    transform: scale(1.05);
+  }
+  .backdrop::before {
+    background: linear-gradient(180deg, rgba(16, 17, 18, 0.74) 0%, rgba(16, 17, 18, 0.9) 50%, #101112 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-wipe {
+    display: none;
   }
 }
 #contenido:focus {
@@ -145,10 +281,12 @@
 }
 .page-title {
   font-family: var(--display);
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-size: 60px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
 }
 .page-description {
   margin-top: 12px;
@@ -157,9 +295,12 @@
   max-width: 65ch;
 }
 .section-title {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .section-heading {
   display: flex;
@@ -251,7 +392,7 @@
     gap: 20px;
   }
   .page-title {
-    font-size: 30px;
+    font-size: clamp(36px, 12vw, 44px);
   }
   .page-description {
     font-size: 14px;

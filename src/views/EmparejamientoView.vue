@@ -372,9 +372,10 @@ function generarPDF() {
 }
 .fighter-name {
   font-family: var(--display);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 .fighter-club {
@@ -414,8 +415,10 @@ function generarPDF() {
   border-radius: var(--radius-panel);
   color: var(--muted);
   font-family: var(--display);
-  font-weight: 400;
-  font-size: 16px;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
 }
 .unmatched {
   margin-top: 48px;

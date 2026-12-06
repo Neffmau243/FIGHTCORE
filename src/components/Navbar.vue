@@ -21,7 +21,7 @@ defineOptions({ name: 'AppNavbar' })
 
 <style scoped>
 .header {
-  background: var(--background);
+  background: rgba(16, 17, 18, 0.82);
   border-bottom: 1px solid var(--border);
 }
 .navbar {
@@ -35,10 +35,11 @@ defineOptions({ name: 'AppNavbar' })
   display: inline-flex;
   align-items: center;
   font-family: var(--display);
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 .brand > span:first-child {
   color: var(--brand-red);
@@ -59,9 +60,10 @@ defineOptions({ name: 'AppNavbar' })
   display: flex;
   align-items: center;
   color: var(--muted);
-  font-size: 13px;
+  font-family: var(--display);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: color 160ms ease;
 }
@@ -107,7 +109,7 @@ defineOptions({ name: 'AppNavbar' })
     padding-top: 20px;
   }
   .brand {
-    font-size: 22px;
+    font-size: 28px;
   }
   .nav-links {
     width: 100%;
@@ -116,7 +118,7 @@ defineOptions({ name: 'AppNavbar' })
   }
   .nav-links a {
     min-height: 48px;
-    font-size: 13px;
+    font-size: 16px;
   }
 }
 @media (max-width: 360px) {
@@ -125,7 +127,7 @@ defineOptions({ name: 'AppNavbar' })
     gap: 12px;
   }
   .nav-links a {
-    font-size: 12px;
+    font-size: 15px;
   }
 }
 </style>

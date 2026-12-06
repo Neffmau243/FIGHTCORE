@@ -6,11 +6,25 @@
   src: url('/fonts/archivo-latin.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Archivo Black';
+  font-family: 'Barlow Condensed';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 700;
   font-display: swap;
-  src: url('/fonts/archivo-black-400-latin.woff2') format('woff2');
+  src: url('/fonts/barlow-condensed-700-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-800-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-800-italic-latin.woff2') format('woff2');
 }
 :root {
   color-scheme: dark;
@@ -26,7 +40,7 @@
   --accent-text: #ff3b46;
   --success: #a2d6b0;
   --blue: #9abfff;
-  --display: 'Archivo Black', sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --body: 'Archivo', 'Segoe UI', sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --radius-control: 2px;
